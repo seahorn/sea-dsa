@@ -1,0 +1,11 @@
+digraph unnamed {
+	graph [center=true, ratio=true, bgcolor=lightgray, fontname=Helvetica];
+	node  [fontname=Helvetica, fontsize=11];
+
+	Node0xc198790 [shape=record,fillcolor=gray, style=filled,label="{\{void\}:S\nAS: argv\n}"];
+	Node0xc199990 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32\}:SMR\nAS: x\n}"];
+	Node0xc189d90 [shape=plaintext, label ="x"];
+	Node0xc189d90 -> Node0xc199990[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xc189b68 [shape=plaintext,fontcolor=blue, label ="main#1"];
+	Node0xc189b68 -> Node0xc198790[tailclip=false,color=dodgerblue3,label="0",fontsize=8];
+}

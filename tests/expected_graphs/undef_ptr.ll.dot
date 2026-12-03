@@ -1,0 +1,28 @@
+digraph unnamed {
+	graph [center=true, ratio=true, bgcolor=lightgray, fontname=Helvetica];
+	node  [fontname=Helvetica, fontsize=11];
+
+	Node0xe039860 [shape=record,fillcolor=gray, style=filled,label="{\{void\}:S\nAS: argv\n}"];
+	Node0xe048310 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32\}:SMR\nAS: x\n}"];
+	Node0xe048830 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32*\}:SMR\nAS: slot\n|{<s0>\<0, i32*\>}}"];
+	Node0xe048960 [shape=record,fillcolor=gray, style=filled,label="{\{void\}:S\nAS: buf\n}"];
+	Node0xe04aaf0 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32\}:M\nAS:\n}"];
+	Node0xe04b0b0 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32*\}:SM\nAS: agg\n}"];
+	Node0xe037bb0 [shape=plaintext, label ="slot"];
+	Node0xe037bb0 -> Node0xe048830[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe039420 [shape=plaintext, label ="%struct.P undef"];
+	Node0xe039420 -> Node0xe04b0b0[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe039150 [shape=plaintext, label ="s1"];
+	Node0xe039150 -> Node0xe048310[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe038d80 [shape=plaintext, label ="q"];
+	Node0xe038d80 -> Node0xe04aaf0[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe0396b0 [shape=plaintext, label ="agg"];
+	Node0xe0396b0 -> Node0xe04b0b0[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe038250 [shape=plaintext, label ="buf"];
+	Node0xe038250 -> Node0xe048960[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe037510 [shape=plaintext, label ="x"];
+	Node0xe037510 -> Node0xe048310[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0xe0372e8 [shape=plaintext,fontcolor=blue, label ="main#1"];
+	Node0xe0372e8 -> Node0xe039860[tailclip=false,color=dodgerblue3,label="0",fontsize=8];
+	Node0xe048830:s0 -> Node0xe04aaf0[arrowtail=tee,label="0, i32*",fontsize=8];
+}
