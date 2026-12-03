@@ -406,14 +406,9 @@ void InterBlockBuilder::visitPHINode(PHINode &PHI) {
 
     // --- real code begins ---
     seadsa::Cell c = valueCell(v);
-    if (c.isNull()) {
-      // -- skip null: special case from ldv benchmarks
-      if (auto *GEP = dyn_cast<GetElementPtrInst>(&v)) {
-        if (BlockBuilderBase::isNullConstant(*GEP->getPointerOperand()))
-          continue;
-      }
-      assert(false && "Unexpected null cell");
-    }
+    // -- skip values without a cell: they are derived from null or undef, or
+    // -- defined in an unreachable block
+    if (c.isNull()) continue;
 
     phi.unify(c);
   }
@@ -632,6 +627,13 @@ seadsa::Cell BlockBuilderBase::valueCell(const Value &v) {
   assert(vType.isPointerTy() || vType.isAggregateType() || vType.isVectorTy());
   (void)vType;
 
+  // -- an instruction without a cell: it was skipped because it is derived
+  // -- from null or undef, or it is in an unreachable block. Callers skip it.
+  if (isa<Instruction>(&v)) {
+    LOG("dsa-warn", errs() << "WARNING: no cell for " << v << "\n");
+    return Cell();
+  }
+
   LOG("dsa-warn",
       errs() << "Unexpected expression at valueCell: " << v << "\n");
   assert(false && "Expression not handled");
@@ -666,6 +668,8 @@ void IntraBlockBuilder::visitSelectInst(SelectInst &SI) {
 
   Cell thenC = valueCell(*SI.getOperand(1));
   Cell elseC = valueCell(*SI.getOperand(2));
+  // -- neither operand has a cell: both are derived from null or undef
+  if (thenC.isNull() && elseC.isNull()) return;
   thenC.unify(elseC);
 
   // -- create result cell
@@ -710,7 +714,7 @@ void IntraBlockBuilder::visitLoadInst(LoadInst &LI) {
   }
 
   Cell base = valueCell(*LI.getPointerOperand()->stripPointerCasts());
-  assert(!base.isNull());
+  if (base.isNull()) return;
   base.addAccessedType(0, LI.getType());
   base.setRead();
   // update/create the link
@@ -784,7 +788,7 @@ void IntraBlockBuilder::visitAtomicRMWInst(AtomicRMWInst &I) {
   Value *Ptr = I.getPointerOperand();
 
   seadsa::Cell PtrC = valueCell(*Ptr);
-  assert(!PtrC.isNull());
+  if (PtrC.isNull()) return;
 
   PtrC.setModified();
   PtrC.setRead();
@@ -819,7 +823,7 @@ void IntraBlockBuilder::visitStoreInst(StoreInst &SI) {
   }
 
   Cell base = valueCell(*SI.getPointerOperand()->stripPointerCasts());
-  assert(!base.isNull());
+  if (base.isNull()) return;
 
   base.setModified();
 
@@ -842,7 +846,8 @@ void IntraBlockBuilder::visitStoreInst(StoreInst &SI) {
   }
 
   Cell val = valueCell(*ValOp);
-  assert(!val.isNull());
+  // -- the stored pointer is derived from null or undef
+  if (val.isNull()) return;
 
   // val.getType() can be an opaque type, so we cannot use it to get
   // a ptr type.
@@ -867,7 +872,9 @@ void IntraBlockBuilder::visitBitCastInst(BitCastInst &I) {
     return; // do nothing if null
 
   seadsa::Cell arg = valueCell(*I.getOperand(0));
-  assert(!arg.isNull());
+  // -- do not record an empty cell: hasCell() would hold for the operand, and
+  // -- the loads and stores that check it would dereference the empty cell
+  if (arg.isNull()) return;
   m_graph.mkCell(I, arg);
 }
 
@@ -1006,7 +1013,6 @@ void BlockBuilderBase::visitGep(const Value &gep, const Value &ptr,
         if (ptrI->getParent())
           errs() << "\n\t\tin " << ptrI->getFunction()->getName() << "\n";
     });
-    assert(false && "No cell for gep'd ptr");
     return;
   }
 
@@ -1122,8 +1128,7 @@ void IntraBlockBuilder::visitInsertValueInst(InsertValueInst &I) {
   if (!isSkip(v) && !isNullConstant(v) && !isa<UndefValue>(v)) {
     // TODO: follow valueCell ptrs.
     Cell vCell = valueCell(v);
-    assert(!vCell.isNull());
-    out.addLink(Field(0, FieldType(v.getType())), vCell);
+    if (!vCell.isNull()) out.addLink(Field(0, FieldType(v.getType())), vCell);
   }
 }
 
@@ -1674,6 +1679,7 @@ bool BlockBuilderBase::isFixedOffset(const IntToPtrInst &inst, Value *&base,
       PointerType *liType = Type::getInt8PtrTy(LI->getContext());
       seadsa::Cell ptrCell =
           valueCell(*LI->getPointerOperand()->stripPointerCasts());
+      if (ptrCell.isNull()) return false;
       ptrCell.addAccessedType(0, liType);
       ptrCell.setRead();
       seadsa::Field LoadedField(0, seadsa::FieldType(liType));

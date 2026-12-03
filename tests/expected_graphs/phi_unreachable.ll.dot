@@ -1,0 +1,13 @@
+digraph unnamed {
+	graph [center=true, ratio=true, bgcolor=lightgray, fontname=Helvetica];
+	node  [fontname=Helvetica, fontsize=11];
+
+	Node0x3c080680 [shape=record,fillcolor=gray, style=filled,label="{\{void\}:S\nAS: argv\n}"];
+	Node0x3c081e20 [shape=record,fillcolor=gray, style=filled,label="{\{0:i32\}:SM\nAS: a\n}"];
+	Node0x3c071fa0 [shape=plaintext, label ="a"];
+	Node0x3c071fa0 -> Node0x3c081e20[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0x3c072a98 [shape=plaintext, label ="p"];
+	Node0x3c072a98 -> Node0x3c081e20[arrowtail=tee,label="0",fontsize=8,color=purple];
+	Node0x3c071768 [shape=plaintext,fontcolor=blue, label ="main#1"];
+	Node0x3c071768 -> Node0x3c080680[tailclip=false,color=dodgerblue3,label="0",fontsize=8];
+}
